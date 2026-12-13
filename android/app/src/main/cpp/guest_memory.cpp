@@ -17,9 +17,7 @@ bool GuestMemory::read8(
     uint32_t address,
     uint8_t& value
 ) const {
-    if (!isValid(address, 1)) {
-        return false;
-    }
+    if (!isValid(address, 1)) return false;
 
     value = memory[address];
     return true;
@@ -29,9 +27,7 @@ bool GuestMemory::write8(
     uint32_t address,
     uint8_t value
 ) {
-    if (!isValid(address, 1)) {
-        return false;
-    }
+    if (!isValid(address, 1)) return false;
 
     memory[address] = value;
     return true;
@@ -41,9 +37,7 @@ bool GuestMemory::read32(
     uint32_t address,
     uint32_t& value
 ) const {
-    if (!isValid(address, 4)) {
-        return false;
-    }
+    if (!isValid(address, 4)) return false;
 
     value =
         (static_cast<uint32_t>(memory[address]) << 24) |
@@ -58,9 +52,7 @@ bool GuestMemory::write32(
     uint32_t address,
     uint32_t value
 ) {
-    if (!isValid(address, 4)) {
-        return false;
-    }
+    if (!isValid(address, 4)) return false;
 
     memory[address] = static_cast<uint8_t>(value >> 24);
     memory[address + 1] = static_cast<uint8_t>(value >> 16);

@@ -14,6 +14,8 @@ namespace PPCCore {
         BitwiseOr,
         BitwiseXor,
         LoadImmediate
+        AddImmediate
+
     };
 
     struct Instruction {

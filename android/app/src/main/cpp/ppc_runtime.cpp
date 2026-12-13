@@ -11,7 +11,10 @@ namespace PPCRuntime {
     ) {
         uint64_t executed = 0;
 
-        while (runtime.pc < program.size() * 4ULL) {
+        const uint64_t programSize =
+            static_cast<uint64_t>(program.size()) * 4ULL;
+
+        while (runtime.pc < programSize) {
 
             if (executed >= instructionLimit) {
                 return {
@@ -22,17 +25,18 @@ namespace PPCRuntime {
 
             if (runtime.pc % 4 != 0) {
                 return {
-                    RunStatus::InvalidInstruction,
+                    RunStatus::InvalidBranchTarget,
                     executed
                 };
             }
 
             const uint32_t index = runtime.pc / 4;
+            const uint32_t instructionWord = program[index];
 
-            const uint32_t instruction = program[index];
+            PPCCore::Instruction instruction{};
 
-            if (!PPCExecutor::executeInstruction(
-                runtime.cpu,
+            if (!PPCDecoder::decode(
+                instructionWord,
                 instruction
             )) {
                 return {
@@ -41,7 +45,49 @@ namespace PPCRuntime {
                 };
             }
 
-            runtime.pc += 4;
+            const uint32_t currentPC = runtime.pc;
+
+            if (!PPCExecutor::executeInstruction(
+                runtime.cpu,
+                instructionWord
+            )) {
+                return {
+                    RunStatus::InvalidInstruction,
+                    executed
+                };
+            }
+
+            if (instruction.operation ==
+                PPCCore::Operation::Branch) {
+
+                if (instruction.link) {
+                    runtime.cpu.linkRegister = currentPC + 4;
+                }
+
+                const int32_t displacement =
+                    static_cast<int32_t>(instruction.immediate);
+
+                const int64_t target =
+                    instruction.absoluteAddress
+                    ? static_cast<int64_t>(displacement)
+                    : static_cast<int64_t>(currentPC) + displacement;
+
+                if (target < 0 ||
+                    target > static_cast<int64_t>(programSize) ||
+                    target % 4 != 0) {
+
+                    return {
+                        RunStatus::InvalidBranchTarget,
+                        executed
+                    };
+                }
+
+                runtime.pc = static_cast<uint32_t>(target);
+
+            } else {
+                runtime.pc += 4;
+            }
+
             runtime.executedInstructions++;
             executed++;
         }

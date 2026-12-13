@@ -41,6 +41,11 @@ namespace PPCCore {
                     instruction.immediate;
                 break;
 
+            case Operation::AddImmediate:
+                state.registers[instruction.destination] =
+                    a + instruction.immediate;
+                break;
+
             default:
                 return false;
         }

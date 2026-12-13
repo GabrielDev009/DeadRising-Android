@@ -14,7 +14,9 @@ namespace PPCCore {
         BitwiseOr,
         BitwiseXor,
         LoadImmediate,
-        AddImmediate
+        AddImmediate,
+        Branch,
+        BranchConditional
     };
 
     struct Instruction {
@@ -23,10 +25,14 @@ namespace PPCCore {
         uint8_t sourceA;
         uint8_t sourceB;
         uint32_t immediate;
+        bool absoluteAddress = false;
+        bool link = false;
     };
 
     struct State {
         uint32_t registers[REGISTER_COUNT]{};
+        uint32_t linkRegister = 0;
+        uint32_t conditionRegister = 0;
     };
 
     bool execute(State& state, const Instruction& instruction);

@@ -3,6 +3,7 @@
 #include "ppc_core.h"
 #include "ppc_decoder.h"
 #include "ppc_executor.h"
+#include "ppc_runtime.h"
 #include "guest_memory.h"
 
 namespace PPCTests {
@@ -23,6 +24,8 @@ namespace PPCTests {
 
         using PPCCore::Instruction;
         using PPCCore::Operation;
+
+        // Core tests
 
         check(PPCCore::execute(
             state,
@@ -53,6 +56,8 @@ namespace PPCTests {
             Instruction{Operation::Add, 32, 1, 2, 0}
         ));
 
+        // Memory tests
+
         GuestMemory memory(1024);
 
         check(memory.write32(100, 0x12345678));
@@ -65,6 +70,8 @@ namespace PPCTests {
         check(!memory.read32(1022, memoryValue));
         check(!memory.write32(1022, 0x12345678));
 
+        // Decoder tests
+
         PPCCore::Instruction decoded{};
 
         check(PPCDecoder::decode(0x3860000A, decoded));
@@ -73,7 +80,7 @@ namespace PPCTests {
         check(decoded.sourceA == 0);
         check(decoded.immediate == 10);
 
-        // Executor integration tests
+        // Executor tests
 
         check(PPCExecutor::executeInstruction(
             state, 0x3860000A
@@ -96,6 +103,57 @@ namespace PPCTests {
         check(!PPCExecutor::executeInstruction(
             state, 0x00000000
         ));
+
+        // Runtime tests
+
+        PPCRuntime::RuntimeState runtime{};
+
+        std::vector<uint32_t> program = {
+            0x3860000A,
+            0x38800005,
+            0x7CA32214
+        };
+
+        auto result = PPCRuntime::run(
+            runtime,
+            program,
+            100
+        );
+
+        check(result.status == PPCRuntime::RunStatus::Completed);
+        check(result.executed == 3);
+        check(runtime.pc == 12);
+        check(runtime.cpu.registers[5] == 15);
+
+        PPCRuntime::RuntimeState limitedRuntime{};
+
+        auto limitedResult = PPCRuntime::run(
+            limitedRuntime,
+            program,
+            2
+        );
+
+        check(
+            limitedResult.status ==
+            PPCRuntime::RunStatus::InstructionLimitReached
+        );
+
+        PPCRuntime::RuntimeState invalidRuntime{};
+
+        std::vector<uint32_t> invalidProgram = {
+            0x00000000
+        };
+
+        auto invalidResult = PPCRuntime::run(
+            invalidRuntime,
+            invalidProgram,
+            100
+        );
+
+        check(
+            invalidResult.status ==
+            PPCRuntime::RunStatus::InvalidInstruction
+        );
 
         return "PPC CORE TESTS\n"
                "Passed: " + std::to_string(passed) +

@@ -1,6 +1,6 @@
 
-#include "ppc_tests.h"
-#include "ppc_core.h"
+#include "ppc_runtime.h"
+#include "ppc_executor.h"
 #include "ppc_decoder.h"
 #include "ppc_executor.h"
 #include "ppc_runtime.h"

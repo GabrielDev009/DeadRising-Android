@@ -1,3 +1,4 @@
+
 cmake_minimum_required(VERSION 3.22.1)
 
 project(deadrising_native)
@@ -10,6 +11,7 @@ add_library(
     ppc_core.cpp
     ppc_tests.cpp
     guest_memory.cpp
+    ppc_decoder.cpp
 )
 
 find_library(log-lib log)

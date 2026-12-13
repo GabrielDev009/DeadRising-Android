@@ -31,11 +31,46 @@ namespace PPCDecoder {
             return true;
         }
 
-        // Unconditional Branch (b)
+        // LWZ - Load Word and Zero
+        if (opcode == 32) {
+            const int16_t displacement =
+                static_cast<int16_t>(word & 0xFFFF);
+
+            instruction = {
+                PPCCore::Operation::LoadWord,
+                rd,
+                ra,
+                0,
+                static_cast<uint32_t>(
+                    static_cast<int32_t>(displacement)
+                )
+            };
+
+            return true;
+        }
+
+        // STW - Store Word
+        if (opcode == 36) {
+            const int16_t displacement =
+                static_cast<int16_t>(word & 0xFFFF);
+
+            instruction = {
+                PPCCore::Operation::StoreWord,
+                rd,
+                ra,
+                0,
+                static_cast<uint32_t>(
+                    static_cast<int32_t>(displacement)
+                )
+            };
+
+            return true;
+        }
+
+        // Unconditional Branch
         if (opcode == 18) {
             uint32_t displacement = word & 0x03FFFFFC;
 
-            // Sign extension: 26-bit displacement
             if (displacement & 0x02000000) {
                 displacement |= 0xFC000000;
             }

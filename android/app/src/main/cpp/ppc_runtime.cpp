@@ -1,13 +1,16 @@
+
 #include "ppc_runtime.h"
 #include "ppc_executor.h"
 #include "ppc_decoder.h"
+#include "guest_memory.h"
 
 namespace PPCRuntime {
 
-    RunResult run(
+    static RunResult runInternal(
         RuntimeState& runtime,
         const std::vector<uint32_t>& program,
-        uint64_t instructionLimit
+        uint64_t instructionLimit,
+        GuestMemory* memory
     ) {
         uint64_t executed = 0;
 
@@ -45,14 +48,39 @@ namespace PPCRuntime {
                 };
             }
 
+            const bool memoryOperation =
+                instruction.operation == PPCCore::Operation::LoadWord ||
+                instruction.operation == PPCCore::Operation::StoreWord;
+
+            if (memoryOperation && memory == nullptr) {
+                return {
+                    RunStatus::MemoryAccessFault,
+                    executed
+                };
+            }
+
             const uint32_t currentPC = runtime.pc;
 
-            if (!PPCExecutor::executeInstruction(
-                runtime.cpu,
-                instructionWord
-            )) {
+            bool success = false;
+
+            if (memory != nullptr) {
+                success = PPCExecutor::executeInstruction(
+                    runtime.cpu,
+                    instructionWord,
+                    *memory
+                );
+            } else {
+                success = PPCExecutor::executeInstruction(
+                    runtime.cpu,
+                    instructionWord
+                );
+            }
+
+            if (!success) {
                 return {
-                    RunStatus::InvalidInstruction,
+                    memoryOperation
+                        ? RunStatus::MemoryAccessFault
+                        : RunStatus::InvalidInstruction,
                     executed
                 };
             }
@@ -96,6 +124,33 @@ namespace PPCRuntime {
             RunStatus::Completed,
             executed
         };
+    }
+
+    RunResult run(
+        RuntimeState& runtime,
+        const std::vector<uint32_t>& program,
+        uint64_t instructionLimit
+    ) {
+        return runInternal(
+            runtime,
+            program,
+            instructionLimit,
+            nullptr
+        );
+    }
+
+    RunResult run(
+        RuntimeState& runtime,
+        const std::vector<uint32_t>& program,
+        uint64_t instructionLimit,
+        GuestMemory& memory
+    ) {
+        return runInternal(
+            runtime,
+            program,
+            instructionLimit,
+            &memory
+        );
     }
 
 }

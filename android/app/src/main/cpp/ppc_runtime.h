@@ -6,6 +6,8 @@
 
 #include "ppc_core.h"
 
+class GuestMemory;
+
 namespace PPCRuntime {
 
     struct RuntimeState {
@@ -18,7 +20,8 @@ namespace PPCRuntime {
         Completed,
         InvalidInstruction,
         InstructionLimitReached,
-        InvalidBranchTarget
+        InvalidBranchTarget,
+        MemoryAccessFault
     };
 
     struct RunResult {
@@ -30,6 +33,13 @@ namespace PPCRuntime {
         RuntimeState& runtime,
         const std::vector<uint32_t>& program,
         uint64_t instructionLimit
+    );
+
+    RunResult run(
+        RuntimeState& runtime,
+        const std::vector<uint32_t>& program,
+        uint64_t instructionLimit,
+        GuestMemory& memory
     );
 
 }

@@ -17,7 +17,8 @@ namespace PPCRuntime {
     enum class RunStatus {
         Completed,
         InvalidInstruction,
-        InstructionLimitReached
+        InstructionLimitReached,
+        InvalidBranchTarget
     };
 
     struct RunResult {

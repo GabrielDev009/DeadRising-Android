@@ -13,6 +13,7 @@ add_library(
     guest_memory.cpp
     ppc_decoder.cpp
     ppc_executor.cpp
+    ppc_runtime.cpp
 )
 
 find_library(log-lib log)

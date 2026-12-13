@@ -2,6 +2,7 @@
 #include "ppc_tests.h"
 #include "ppc_core.h"
 #include "ppc_decoder.h"
+#include "ppc_executor.h"
 #include "guest_memory.h"
 
 namespace PPCTests {
@@ -66,15 +67,35 @@ namespace PPCTests {
 
         PPCCore::Instruction decoded{};
 
-        check(PPCDecoder::decode(
-            0x3860000A,
-            decoded
-        ));
-
+        check(PPCDecoder::decode(0x3860000A, decoded));
         check(decoded.operation == Operation::AddImmediate);
         check(decoded.destination == 3);
         check(decoded.sourceA == 0);
         check(decoded.immediate == 10);
+
+        // Executor integration tests
+
+        check(PPCExecutor::executeInstruction(
+            state, 0x3860000A
+        ));
+
+        check(state.registers[3] == 10);
+
+        check(PPCExecutor::executeInstruction(
+            state, 0x38800005
+        ));
+
+        check(state.registers[4] == 5);
+
+        check(PPCExecutor::executeInstruction(
+            state, 0x7CA32214
+        ));
+
+        check(state.registers[5] == 15);
+
+        check(!PPCExecutor::executeInstruction(
+            state, 0x00000000
+        ));
 
         return "PPC CORE TESTS\n"
                "Passed: " + std::to_string(passed) +

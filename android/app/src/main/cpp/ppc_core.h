@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <cstdint>
@@ -15,6 +14,8 @@ namespace PPCCore {
         BitwiseXor,
         LoadImmediate,
         AddImmediate,
+        LoadWord,
+        StoreWord,
         Branch,
         BranchConditional
     };
@@ -36,4 +37,5 @@ namespace PPCCore {
     };
 
     bool execute(State& state, const Instruction& instruction);
+
 }

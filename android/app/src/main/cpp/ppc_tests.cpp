@@ -1,6 +1,7 @@
 
 #include "ppc_tests.h"
 #include "ppc_core.h"
+#include "ppc_decoder.h"
 #include "guest_memory.h"
 
 namespace PPCTests {
@@ -62,6 +63,18 @@ namespace PPCTests {
 
         check(!memory.read32(1022, memoryValue));
         check(!memory.write32(1022, 0x12345678));
+
+        PPCCore::Instruction decoded{};
+
+        check(PPCDecoder::decode(
+            0x3860000A,
+            decoded
+        ));
+
+        check(decoded.operation == Operation::AddImmediate);
+        check(decoded.destination == 3);
+        check(decoded.sourceA == 0);
+        check(decoded.immediate == 10);
 
         return "PPC CORE TESTS\n"
                "Passed: " + std::to_string(passed) +

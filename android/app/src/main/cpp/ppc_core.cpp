@@ -19,9 +19,11 @@ namespace PPCCore {
             return false;
         }
 
-        if ((instruction.operation == Operation::LoadWord ||
-             instruction.operation == Operation::StoreWord) &&
-            memory == nullptr) {
+        const bool memoryOperation =
+            instruction.operation == Operation::LoadWord ||
+            instruction.operation == Operation::StoreWord;
+
+        if (memoryOperation && memory == nullptr) {
             return false;
         }
 
@@ -57,11 +59,17 @@ namespace PPCCore {
 
             case Operation::AddImmediate:
                 state.registers[instruction.destination] =
-                    a + instruction.immediate;
+                    (instruction.sourceA == 0 ? 0 : a) +
+                    instruction.immediate;
                 break;
 
             case Operation::LoadWord: {
-                uint32_t address = a + instruction.immediate;
+                const uint32_t base =
+                    instruction.sourceA == 0 ? 0 : a;
+
+                const uint32_t address =
+                    base + instruction.immediate;
+
                 uint32_t value = 0;
 
                 if (!memory->read32(address, value)) {
@@ -73,8 +81,13 @@ namespace PPCCore {
             }
 
             case Operation::StoreWord: {
-                uint32_t address = a + instruction.immediate;
-                uint32_t value =
+                const uint32_t base =
+                    instruction.sourceA == 0 ? 0 : a;
+
+                const uint32_t address =
+                    base + instruction.immediate;
+
+                const uint32_t value =
                     state.registers[instruction.destination];
 
                 if (!memory->write32(address, value)) {

@@ -3,6 +3,7 @@
 #include <string>
 
 #include "architecture.h"
+#include "ppc_tests.h"
 
 extern "C"
 JNIEXPORT jstring JNICALL
@@ -23,8 +24,10 @@ Java_com_gabrieldead_risingandroid_MainActivity_getNativeStatus(
     status += Architecture::getGuestCPUName();
     status += "\n\n";
 
-    status += "STATUS:\n";
     status += Architecture::getCompatibilityStatus();
+    status += "\n\n";
+
+    status += PPCTests::runTests();
 
     return env->NewStringUTF(status.c_str());
 }

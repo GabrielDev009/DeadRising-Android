@@ -9,14 +9,20 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
 
+    static {
+        System.loadLibrary("native-lib");
+    }
+
+    private native String getNativeStatus();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         TextView screen = new TextView(this);
-        screen.setText("DEAD RISING ANDROID\n\nANDROID TEST APK\n\nBUILD SUCCESSFUL");
+        screen.setText(getNativeStatus());
         screen.setTextColor(Color.WHITE);
-        screen.setTextSize(25);
+        screen.setTextSize(22);
         screen.setGravity(Gravity.CENTER);
         screen.setBackgroundColor(Color.rgb(20, 20, 20));
 

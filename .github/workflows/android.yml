@@ -40,4 +40,3 @@ jobs:
         with:
           name: DeadRising-Android-Test
           path: android/app/build/outputs/apk/debug/*.apk
-concurrency: 

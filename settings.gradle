@@ -17,4 +17,13 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'DeadRisingAndroid'
-include ':app'
+include ':app'DeadRising-Android/
+├── .github/
+│   └── workflows/
+│       └── android.yml
+├── settings.gradle
+├── android/
+├── native/
+├── scripts/
+└── README.md
+

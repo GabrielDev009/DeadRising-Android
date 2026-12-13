@@ -8,6 +8,7 @@ add_library(
     SHARED
     native-lib.cpp
     architecture.cpp
+    ppc_core.cpp
 )
 
 find_library(log-lib log)

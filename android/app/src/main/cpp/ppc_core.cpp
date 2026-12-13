@@ -1,17 +1,28 @@
 
 #include "ppc_core.h"
+#include "guest_memory.h"
 
 namespace PPCCore {
 
-    bool execute(State& state, const Instruction& instruction) {
+    bool executeInternal(
+        State& state,
+        const Instruction& instruction,
+        GuestMemory* memory
+    ) {
+        const bool isBranch =
+            instruction.operation == Operation::Branch;
 
-        if (instruction.destination >= REGISTER_COUNT ||
-            instruction.sourceA >= REGISTER_COUNT ||
-            instruction.sourceB >= REGISTER_COUNT) {
+        if (!isBranch &&
+            (instruction.destination >= REGISTER_COUNT ||
+             instruction.sourceA >= REGISTER_COUNT ||
+             instruction.sourceB >= REGISTER_COUNT)) {
+            return false;
+        }
 
-            if (instruction.operation != Operation::Branch) {
-                return false;
-            }
+        if ((instruction.operation == Operation::LoadWord ||
+             instruction.operation == Operation::StoreWord) &&
+            memory == nullptr) {
+            return false;
         }
 
         uint32_t a = state.registers[instruction.sourceA];
@@ -49,6 +60,30 @@ namespace PPCCore {
                     a + instruction.immediate;
                 break;
 
+            case Operation::LoadWord: {
+                uint32_t address = a + instruction.immediate;
+                uint32_t value = 0;
+
+                if (!memory->read32(address, value)) {
+                    return false;
+                }
+
+                state.registers[instruction.destination] = value;
+                break;
+            }
+
+            case Operation::StoreWord: {
+                uint32_t address = a + instruction.immediate;
+                uint32_t value =
+                    state.registers[instruction.destination];
+
+                if (!memory->write32(address, value)) {
+                    return false;
+                }
+
+                break;
+            }
+
             case Operation::Branch:
                 break;
 
@@ -61,4 +96,20 @@ namespace PPCCore {
 
         return true;
     }
+
+    bool execute(
+        State& state,
+        const Instruction& instruction
+    ) {
+        return executeInternal(state, instruction, nullptr);
+    }
+
+    bool execute(
+        State& state,
+        const Instruction& instruction,
+        GuestMemory& memory
+    ) {
+        return executeInternal(state, instruction, &memory);
+    }
+
 }

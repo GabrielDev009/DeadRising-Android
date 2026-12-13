@@ -10,6 +10,7 @@ add_library(
     architecture.cpp
     ppc_core.cpp
     ppc_tests.cpp
+    guest_memory.cpp:
 )
 
 find_library(log-lib log)

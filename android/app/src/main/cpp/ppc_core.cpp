@@ -8,7 +8,10 @@ namespace PPCCore {
         if (instruction.destination >= REGISTER_COUNT ||
             instruction.sourceA >= REGISTER_COUNT ||
             instruction.sourceB >= REGISTER_COUNT) {
-            return false;
+
+            if (instruction.operation != Operation::Branch) {
+                return false;
+            }
         }
 
         uint32_t a = state.registers[instruction.sourceA];
@@ -45,6 +48,12 @@ namespace PPCCore {
                 state.registers[instruction.destination] =
                     a + instruction.immediate;
                 break;
+
+            case Operation::Branch:
+                break;
+
+            case Operation::BranchConditional:
+                return false;
 
             default:
                 return false;

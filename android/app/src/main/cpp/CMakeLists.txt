@@ -9,6 +9,7 @@ add_library(
     native-lib.cpp
     architecture.cpp
     ppc_core.cpp
+    ppc_tests.cpp
 )
 
 find_library(log-lib log)

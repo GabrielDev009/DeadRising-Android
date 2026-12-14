@@ -13,7 +13,10 @@ namespace BlockTranslator {
         Success,
         EmptyInput,
         UnsupportedOperation,
-        InvalidInstruction
+        InvalidInstruction,
+        InvalidAnalysisAddress,
+        InstructionLimitReached,
+        UnsupportedGuestInstruction
     };
 
     struct TranslationResult {
@@ -26,6 +29,8 @@ namespace BlockTranslator {
         size_t failedBlock = 0;
 
         size_t failedInstruction = 0;
+
+        uint32_t failureGuestAddress = 0;
     };
 
     TranslationResult translate(

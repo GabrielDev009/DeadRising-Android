@@ -26,14 +26,6 @@ namespace ARM64Emitter {
         const int32_t immediate =
             static_cast<int32_t>(instruction.immediate);
 
-        const uint32_t sourceRegister =
-            instruction.sourceA == 0
-                ? 31u
-                : static_cast<uint32_t>(instruction.sourceA);
-
-        const uint32_t destinationRegister =
-            static_cast<uint32_t>(instruction.destination);
-
         const uint32_t magnitude =
             immediate < 0
                 ? static_cast<uint32_t>(
@@ -47,10 +39,18 @@ namespace ARM64Emitter {
             };
         }
 
-        const bool subtract = immediate < 0;
+        const uint32_t sourceRegister =
+            instruction.sourceA == 0
+                ? 31u
+                : static_cast<uint32_t>(instruction.sourceA);
+
+        const uint32_t destinationRegister =
+            static_cast<uint32_t>(instruction.destination);
 
         const uint32_t baseOpcode =
-            subtract ? 0xD1000000u : 0x91000000u;
+            immediate < 0
+                ? 0x51000000u
+                : 0x11000000u;
 
         const uint32_t encodedInstruction =
             baseOpcode |

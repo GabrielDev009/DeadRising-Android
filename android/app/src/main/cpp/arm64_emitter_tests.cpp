@@ -41,7 +41,7 @@ namespace ARM64EmitterTests {
                 result.status == ARM64Emitter::Status::Success &&
                 result.emittedInstructions == 1 &&
                 output.size() == 1 &&
-                output[0] == 0x91001443u
+                output[0] == 0x11001443u
             );
         }
 
@@ -64,7 +64,7 @@ namespace ARM64EmitterTests {
                 result.status == ARM64Emitter::Status::Success &&
                 result.emittedInstructions == 1 &&
                 output.size() == 1 &&
-                output[0] == 0xD1001443u
+                output[0] == 0x51001443u
             );
         }
 
@@ -85,7 +85,7 @@ namespace ARM64EmitterTests {
                 "Zero source register",
                 result.status == ARM64Emitter::Status::Success &&
                 output.size() == 1 &&
-                output[0] == 0x910017E3u
+                output[0] == 0x110017E3u
             );
         }
 

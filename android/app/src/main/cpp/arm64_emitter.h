@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 #include <vector>
 
 #include "ppc_core.h"
@@ -21,6 +22,11 @@ namespace ARM64Emitter {
     };
 
     EmitResult emitAddImmediate(
+        const PPCCore::Instruction& instruction,
+        std::vector<uint32_t>& output
+    );
+
+    EmitResult emitAdd(
         const PPCCore::Instruction& instruction,
         std::vector<uint32_t>& output
     );

@@ -1,3 +1,4 @@
+
 #include "block_translator_tests.h"
 #include "block_translator.h"
 
@@ -37,6 +38,11 @@ std::string runTests() {
         uint32_t immediate
     ) {
         StaticRecompiler::GuestInstruction instruction{};
+        instruction.guestAddress =
+            0x1000 + static_cast<uint32_t>(
+                analysis.blocks[0].instructions.size() * 4
+            );
+
         instruction.decoded.operation = operation;
         instruction.decoded.destination = destination;
         instruction.decoded.sourceA = sourceA;
@@ -126,8 +132,9 @@ std::string runTests() {
         check(
             result.status == BlockTranslator::Status::UnsupportedOperation &&
             result.failedBlock == 0 &&
-            result.failedInstruction == 0,
-            "Unsupported operation detection"
+            result.failedInstruction == 0 &&
+            result.failureGuestAddress == 0x1000,
+            "Unsupported operation detection and address"
         );
     }
 
@@ -143,8 +150,9 @@ std::string runTests() {
         check(
             result.status == BlockTranslator::Status::InvalidInstruction &&
             result.failedBlock == 0 &&
-            result.failedInstruction == 0,
-            "Invalid register detection"
+            result.failedInstruction == 0 &&
+            result.failureGuestAddress == 0x1000,
+            "Invalid register detection and address"
         );
     }
 
@@ -157,6 +165,61 @@ std::string runTests() {
         check(
             result.status == BlockTranslator::Status::EmptyInput,
             "Empty block detection"
+        );
+    }
+
+    {
+        StaticRecompiler::AnalysisResult analysis{};
+        analysis.status = StaticRecompiler::Status::UnsupportedInstruction;
+        analysis.failureAddress = 0x1234;
+
+        const auto result = BlockTranslator::translate(analysis);
+
+        check(
+            result.status ==
+                BlockTranslator::Status::UnsupportedGuestInstruction &&
+            result.failureGuestAddress == 0x1234,
+            "Unsupported guest instruction reporting"
+        );
+    }
+
+    {
+        StaticRecompiler::AnalysisResult analysis{};
+        analysis.status = StaticRecompiler::Status::InvalidAddress;
+        analysis.failureAddress = 0x2340;
+
+        const auto result = BlockTranslator::translate(analysis);
+
+        check(
+            result.status ==
+                BlockTranslator::Status::InvalidAnalysisAddress &&
+            result.failureGuestAddress == 0x2340,
+            "Invalid analysis address reporting"
+        );
+    }
+
+    {
+        StaticRecompiler::AnalysisResult analysis{};
+        analysis.status = StaticRecompiler::Status::InstructionLimitReached;
+
+        const auto result = BlockTranslator::translate(analysis);
+
+        check(
+            result.status ==
+                BlockTranslator::Status::InstructionLimitReached,
+            "Instruction limit reporting"
+        );
+    }
+
+    {
+        StaticRecompiler::AnalysisResult analysis{};
+        analysis.status = StaticRecompiler::Status::EmptyInput;
+
+        const auto result = BlockTranslator::translate(analysis);
+
+        check(
+            result.status == BlockTranslator::Status::EmptyInput,
+            "Empty analysis status preservation"
         );
     }
 

@@ -1,6 +1,9 @@
+
 #pragma once
 
 #include <cstdint>
+
+class GuestMemory;
 
 namespace PPCCore {
 
@@ -36,6 +39,15 @@ namespace PPCCore {
         uint32_t conditionRegister = 0;
     };
 
-    bool execute(State& state, const Instruction& instruction);
+    bool execute(
+        State& state,
+        const Instruction& instruction
+    );
+
+    bool execute(
+        State& state,
+        const Instruction& instruction,
+        GuestMemory& memory
+    );
 
 }

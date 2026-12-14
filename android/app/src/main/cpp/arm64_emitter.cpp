@@ -5,7 +5,8 @@ namespace ARM64Emitter {
 
     namespace {
         constexpr uint32_t GUEST_REGISTER_BASE = 28;
-        constexpr uint32_t TEMP_REGISTER = 16;
+        constexpr uint32_t TEMP_REGISTER_A = 16;
+        constexpr uint32_t TEMP_REGISTER_B = 17;
 
         uint32_t encodeLoad(
             uint32_t destination,
@@ -34,18 +35,12 @@ namespace ARM64Emitter {
     ) {
         if (instruction.operation !=
             PPCCore::Operation::AddImmediate) {
-            return {
-                Status::UnsupportedOperation,
-                0
-            };
+            return {Status::UnsupportedOperation, 0};
         }
 
         if (instruction.destination >= PPCCore::REGISTER_COUNT ||
             instruction.sourceA >= PPCCore::REGISTER_COUNT) {
-            return {
-                Status::InvalidRegister,
-                0
-            };
+            return {Status::InvalidRegister, 0};
         }
 
         const int32_t immediate =
@@ -58,48 +53,69 @@ namespace ARM64Emitter {
                 : static_cast<uint32_t>(immediate);
 
         if (magnitude > 4095) {
-            return {
-                Status::ImmediateOutOfRange,
-                0
-            };
+            return {Status::ImmediateOutOfRange, 0};
         }
 
-        // RA = 0 no PowerPC significa usar zero,
-        // não carregar o conteúdo do registrador r0.
         if (instruction.sourceA == 0) {
             output.push_back(0x2A1F03F0u);
         } else {
             output.push_back(
-                encodeLoad(
-                    TEMP_REGISTER,
-                    instruction.sourceA
-                )
+                encodeLoad(TEMP_REGISTER_A, instruction.sourceA)
             );
         }
 
-        const uint32_t arithmeticOpcode =
-            immediate < 0
-                ? 0x51000000u
-                : 0x11000000u;
+        const uint32_t opcode =
+            immediate < 0 ? 0x51000000u : 0x11000000u;
 
         output.push_back(
-            arithmeticOpcode |
+            opcode |
             (magnitude << 10) |
-            (TEMP_REGISTER << 5) |
-            TEMP_REGISTER
+            (TEMP_REGISTER_A << 5) |
+            TEMP_REGISTER_A
         );
 
         output.push_back(
-            encodeStore(
-                TEMP_REGISTER,
-                instruction.destination
-            )
+            encodeStore(TEMP_REGISTER_A, instruction.destination)
         );
 
-        return {
-            Status::Success,
-            3
-        };
+        return {Status::Success, 3};
+    }
+
+    EmitResult emitAdd(
+        const PPCCore::Instruction& instruction,
+        std::vector<uint32_t>& output
+    ) {
+        if (instruction.operation != PPCCore::Operation::Add) {
+            return {Status::UnsupportedOperation, 0};
+        }
+
+        if (instruction.destination >= PPCCore::REGISTER_COUNT ||
+            instruction.sourceA >= PPCCore::REGISTER_COUNT ||
+            instruction.sourceB >= PPCCore::REGISTER_COUNT) {
+            return {Status::InvalidRegister, 0};
+        }
+
+        output.push_back(
+            encodeLoad(TEMP_REGISTER_A, instruction.sourceA)
+        );
+
+        output.push_back(
+            encodeLoad(TEMP_REGISTER_B, instruction.sourceB)
+        );
+
+        // ADD W16, W16, W17
+        output.push_back(
+            0x0B000000u |
+            (TEMP_REGISTER_B << 16) |
+            (TEMP_REGISTER_A << 5) |
+            TEMP_REGISTER_A
+        );
+
+        output.push_back(
+            encodeStore(TEMP_REGISTER_A, instruction.destination)
+        );
+
+        return {Status::Success, 4};
     }
 
 }

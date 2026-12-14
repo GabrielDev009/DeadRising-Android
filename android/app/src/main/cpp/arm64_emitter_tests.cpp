@@ -37,11 +37,13 @@ namespace ARM64EmitterTests {
             );
 
             check(
-                "ADDI positive immediate",
+                "ADDI positive",
                 result.status == ARM64Emitter::Status::Success &&
-                result.emittedInstructions == 1 &&
-                output.size() == 1 &&
-                output[0] == 0x11001443u
+                result.emittedInstructions == 3 &&
+                output.size() == 3 &&
+                output[0] == 0xB9400B90u &&
+                output[1] == 0x11001410u &&
+                output[2] == 0xB9000F90u
             );
         }
 
@@ -60,15 +62,17 @@ namespace ARM64EmitterTests {
             );
 
             check(
-                "ADDI negative immediate",
+                "ADDI negative",
                 result.status == ARM64Emitter::Status::Success &&
-                result.emittedInstructions == 1 &&
-                output.size() == 1 &&
-                output[0] == 0x51001443u
+                result.emittedInstructions == 3 &&
+                output.size() == 3 &&
+                output[0] == 0xB9400B90u &&
+                output[1] == 0x51001410u &&
+                output[2] == 0xB9000F90u
             );
         }
 
-        // Teste 3: registrador zero como origem
+        // Teste 3: origem PowerPC r0
         {
             PPCCore::Instruction instruction{
                 PPCCore::Operation::AddImmediate,
@@ -82,10 +86,13 @@ namespace ARM64EmitterTests {
             );
 
             check(
-                "Zero source register",
+                "PowerPC zero base register",
                 result.status == ARM64Emitter::Status::Success &&
-                output.size() == 1 &&
-                output[0] == 0x110017E3u
+                result.emittedInstructions == 3 &&
+                output.size() == 3 &&
+                output[0] == 0x2A1F03F0u &&
+                output[1] == 0x11001410u &&
+                output[2] == 0xB9000F90u
             );
         }
 

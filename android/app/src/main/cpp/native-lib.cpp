@@ -4,6 +4,7 @@
 
 #include "architecture.h"
 #include "ppc_tests.h"
+#include "static_recompiler_tests.h"
 
 extern "C"
 JNIEXPORT jstring JNICALL
@@ -27,7 +28,12 @@ Java_com_gabrieldead_risingandroid_MainActivity_getNativeStatus(
     status += Architecture::getCompatibilityStatus();
     status += "\n\n";
 
+    status += "=== PPC TESTS ===\n";
     status += PPCTests::runTests();
+    status += "\n";
+
+    status += "=== STATIC RECOMPILER TESTS ===\n";
+    status += StaticRecompilerTests::runTests();
 
     return env->NewStringUTF(status.c_str());
 }

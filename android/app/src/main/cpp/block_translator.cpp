@@ -10,7 +10,32 @@ TranslationResult translate(
     TranslationResult result{};
 
     if (analysis.status != StaticRecompiler::Status::Success) {
-        result.status = Status::InvalidInstruction;
+
+        result.failureGuestAddress = analysis.failureAddress;
+
+        switch (analysis.status) {
+
+            case StaticRecompiler::Status::EmptyInput:
+                result.status = Status::EmptyInput;
+                break;
+
+            case StaticRecompiler::Status::UnsupportedInstruction:
+                result.status = Status::UnsupportedGuestInstruction;
+                break;
+
+            case StaticRecompiler::Status::InvalidAddress:
+                result.status = Status::InvalidAnalysisAddress;
+                break;
+
+            case StaticRecompiler::Status::InstructionLimitReached:
+                result.status = Status::InstructionLimitReached;
+                break;
+
+            default:
+                result.status = Status::InvalidInstruction;
+                break;
+        }
+
         return result;
     }
 
@@ -64,6 +89,7 @@ TranslationResult translate(
                     result.status = Status::UnsupportedOperation;
                     result.failedBlock = blockIndex;
                     result.failedInstruction = instructionIndex;
+                    result.failureGuestAddress = guest.guestAddress;
                     return result;
             }
 
@@ -77,6 +103,8 @@ TranslationResult translate(
 
                 result.failedBlock = blockIndex;
                 result.failedInstruction = instructionIndex;
+                result.failureGuestAddress = guest.guestAddress;
+
                 return result;
             }
 

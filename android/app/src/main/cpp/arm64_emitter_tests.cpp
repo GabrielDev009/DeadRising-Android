@@ -9,7 +9,6 @@ namespace ARM64EmitterTests {
 
     std::string runTests() {
         std::ostringstream report;
-
         int passed = 0;
         int failed = 0;
 
@@ -23,167 +22,182 @@ namespace ARM64EmitterTests {
             }
         };
 
-        // Teste 1: ADDI positivo
+        // 1: ADDI positivo
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::AddImmediate, 3, 2, 0, 5
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitAddImmediate(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitAddImmediate(i, out);
 
             check("ADDI positive",
-                result.status == ARM64Emitter::Status::Success &&
-                result.emittedInstructions == 3 &&
-                output.size() == 3 &&
-                output[0] == 0xB9400B90u &&
-                output[1] == 0x11001610u &&
-                output[2] == 0xB9000F90u
-            );
+                r.status == ARM64Emitter::Status::Success &&
+                r.emittedInstructions == 3 && out.size() == 3 &&
+                out[0] == 0xB9400B90u &&
+                out[1] == 0x11001610u &&
+                out[2] == 0xB9000F90u);
         }
 
-        // Teste 2: ADDI negativo
+        // 2: ADDI negativo
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::AddImmediate,
                 3, 2, 0, static_cast<uint32_t>(-5)
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitAddImmediate(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitAddImmediate(i, out);
 
             check("ADDI negative",
-                result.status == ARM64Emitter::Status::Success &&
-                result.emittedInstructions == 3 &&
-                output.size() == 3 &&
-                output[0] == 0xB9400B90u &&
-                output[1] == 0x51001610u &&
-                output[2] == 0xB9000F90u
-            );
+                r.status == ARM64Emitter::Status::Success &&
+                r.emittedInstructions == 3 && out.size() == 3 &&
+                out[0] == 0xB9400B90u &&
+                out[1] == 0x51001610u &&
+                out[2] == 0xB9000F90u);
         }
 
-        // Teste 3: origem PowerPC r0
+        // 3: ADDI com origem r0
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::AddImmediate, 3, 0, 0, 5
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitAddImmediate(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitAddImmediate(i, out);
 
             check("PowerPC zero base register",
-                result.status == ARM64Emitter::Status::Success &&
-                result.emittedInstructions == 3 &&
-                output.size() == 3 &&
-                output[0] == 0x2A1F03F0u &&
-                output[1] == 0x11001610u &&
-                output[2] == 0xB9000F90u
-            );
+                r.status == ARM64Emitter::Status::Success &&
+                r.emittedInstructions == 3 && out.size() == 3 &&
+                out[0] == 0x2A1F03F0u &&
+                out[1] == 0x11001610u &&
+                out[2] == 0xB9000F90u);
         }
 
-        // Teste 4: operação não suportada
+        // 4: ADDI não suportado
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::Subtract, 3, 2, 1, 0
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitAddImmediate(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitAddImmediate(i, out);
 
             check("Unsupported ADDI operation",
-                result.status == ARM64Emitter::Status::UnsupportedOperation &&
-                output.empty()
-            );
+                r.status == ARM64Emitter::Status::UnsupportedOperation &&
+                out.empty());
         }
 
-        // Teste 5: destino inválido no ADDI
+        // 5: destino ADDI inválido
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::AddImmediate, 32, 2, 0, 5
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitAddImmediate(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitAddImmediate(i, out);
 
             check("Invalid ADDI destination",
-                result.status == ARM64Emitter::Status::InvalidRegister &&
-                output.empty()
-            );
+                r.status == ARM64Emitter::Status::InvalidRegister &&
+                out.empty());
         }
 
-        // Teste 6: imediato fora do limite
+        // 6: imediato fora do limite
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::AddImmediate, 3, 2, 0, 5000
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitAddImmediate(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitAddImmediate(i, out);
 
             check("Immediate out of range",
-                result.status == ARM64Emitter::Status::ImmediateOutOfRange &&
-                output.empty()
-            );
+                r.status == ARM64Emitter::Status::ImmediateOutOfRange &&
+                out.empty());
         }
 
-        // Teste 7: ADD
+        // 7: ADD
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::Add, 3, 2, 1, 0
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitAdd(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitAdd(i, out);
 
             check("ADD register operation",
-                result.status == ARM64Emitter::Status::Success &&
-                result.emittedInstructions == 4 &&
-                output.size() == 4 &&
-                output[0] == 0xB9400B90u &&
-                output[1] == 0xB9400791u &&
-                output[2] == 0x0B110210u &&
-                output[3] == 0xB9000F90u
-            );
+                r.status == ARM64Emitter::Status::Success &&
+                r.emittedInstructions == 4 && out.size() == 4 &&
+                out[0] == 0xB9400B90u &&
+                out[1] == 0xB9400791u &&
+                out[2] == 0x0B110210u &&
+                out[3] == 0xB9000F90u);
         }
 
-        // Teste 8: origem inválida no ADD
+        // 8: ADD com origem inválida
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::Add, 3, 2, 32, 0
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitAdd(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitAdd(i, out);
 
             check("ADD invalid source register",
-                result.status == ARM64Emitter::Status::InvalidRegister &&
-                output.empty()
-            );
+                r.status == ARM64Emitter::Status::InvalidRegister &&
+                out.empty());
         }
 
-        // Teste 9: SUB
+        // 9: SUB
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::Subtract, 3, 2, 1, 0
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitSubtract(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitSubtract(i, out);
 
             check("SUB register operation",
-                result.status == ARM64Emitter::Status::Success &&
-                result.emittedInstructions == 4 &&
-                output.size() == 4 &&
-                output[0] == 0xB9400B90u &&
-                output[1] == 0xB9400791u &&
-                output[2] == 0x4B110210u &&
-                output[3] == 0xB9000F90u
-            );
+                r.status == ARM64Emitter::Status::Success &&
+                r.emittedInstructions == 4 && out.size() == 4 &&
+                out[0] == 0xB9400B90u &&
+                out[1] == 0xB9400791u &&
+                out[2] == 0x4B110210u &&
+                out[3] == 0xB9000F90u);
         }
 
-        // Teste 10: registrador inválido no SUB
+        // 10: SUB com origem inválida
         {
-            PPCCore::Instruction instruction{
+            PPCCore::Instruction i{
                 PPCCore::Operation::Subtract, 3, 2, 32, 0
             };
-            std::vector<uint32_t> output;
-            auto result = ARM64Emitter::emitSubtract(instruction, output);
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitSubtract(i, out);
 
             check("SUB invalid source register",
-                result.status == ARM64Emitter::Status::InvalidRegister &&
-                output.empty()
-            );
+                r.status == ARM64Emitter::Status::InvalidRegister &&
+                out.empty());
+        }
+
+        // 11: AND
+        {
+            PPCCore::Instruction i{
+                PPCCore::Operation::BitwiseAnd, 3, 2, 1, 0
+            };
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitBitwiseAnd(i, out);
+
+            check("AND register operation",
+                r.status == ARM64Emitter::Status::Success &&
+                r.emittedInstructions == 4 && out.size() == 4 &&
+                out[0] == 0xB9400B90u &&
+                out[1] == 0xB9400791u &&
+                out[2] == 0x0A110210u &&
+                out[3] == 0xB9000F90u);
+        }
+
+        // 12: AND com registrador inválido
+        {
+            PPCCore::Instruction i{
+                PPCCore::Operation::BitwiseAnd, 3, 2, 32, 0
+            };
+            std::vector<uint32_t> out;
+            auto r = ARM64Emitter::emitBitwiseAnd(i, out);
+
+            check("AND invalid source register",
+                r.status == ARM64Emitter::Status::InvalidRegister &&
+                out.empty());
         }
 
         report << "\nARM64 EMITTER TESTS\n";

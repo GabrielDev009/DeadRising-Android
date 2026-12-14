@@ -16,6 +16,7 @@ add_library(
     ppc_runtime.cpp
     static_recompiler.cpp
     static_recompiler_tests.cpp
+    arm64_emitter.cpp
 )
 
 find_library(log-lib log)
@@ -28,6 +29,7 @@ target_compile_options(native-lib PRIVATE
     -Wextra
 )
 
-target_link_libraries(native-lib
+target_link_libraries(
+    native-lib
     ${log-lib}
 )

@@ -3,6 +3,31 @@
 
 namespace ARM64Emitter {
 
+    namespace {
+        constexpr uint32_t GUEST_REGISTER_BASE = 28;
+        constexpr uint32_t TEMP_REGISTER = 16;
+
+        uint32_t encodeLoad(
+            uint32_t destination,
+            uint32_t guestRegister
+        ) {
+            return 0xB9400000u |
+                   (guestRegister << 10) |
+                   (GUEST_REGISTER_BASE << 5) |
+                   destination;
+        }
+
+        uint32_t encodeStore(
+            uint32_t source,
+            uint32_t guestRegister
+        ) {
+            return 0xB9000000u |
+                   (guestRegister << 10) |
+                   (GUEST_REGISTER_BASE << 5) |
+                   source;
+        }
+    }
+
     EmitResult emitAddImmediate(
         const PPCCore::Instruction& instruction,
         std::vector<uint32_t>& output
@@ -39,30 +64,41 @@ namespace ARM64Emitter {
             };
         }
 
-        const uint32_t sourceRegister =
-            instruction.sourceA == 0
-                ? 31u
-                : static_cast<uint32_t>(instruction.sourceA);
+        // RA = 0 no PowerPC significa usar zero,
+        // não carregar o conteúdo do registrador r0.
+        if (instruction.sourceA == 0) {
+            output.push_back(0x2A1F03F0u);
+        } else {
+            output.push_back(
+                encodeLoad(
+                    TEMP_REGISTER,
+                    instruction.sourceA
+                )
+            );
+        }
 
-        const uint32_t destinationRegister =
-            static_cast<uint32_t>(instruction.destination);
-
-        const uint32_t baseOpcode =
+        const uint32_t arithmeticOpcode =
             immediate < 0
                 ? 0x51000000u
                 : 0x11000000u;
 
-        const uint32_t encodedInstruction =
-            baseOpcode |
+        output.push_back(
+            arithmeticOpcode |
             (magnitude << 10) |
-            (sourceRegister << 5) |
-            destinationRegister;
+            (TEMP_REGISTER << 5) |
+            TEMP_REGISTER
+        );
 
-        output.push_back(encodedInstruction);
+        output.push_back(
+            encodeStore(
+                TEMP_REGISTER,
+                instruction.destination
+            )
+        );
 
         return {
             Status::Success,
-            1
+            3
         };
     }
 

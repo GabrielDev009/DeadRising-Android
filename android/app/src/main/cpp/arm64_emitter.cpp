@@ -103,9 +103,45 @@ namespace ARM64Emitter {
             encodeLoad(TEMP_REGISTER_B, instruction.sourceB)
         );
 
-        // ADD W16, W16, W17
         output.push_back(
             0x0B000000u |
+            (TEMP_REGISTER_B << 16) |
+            (TEMP_REGISTER_A << 5) |
+            TEMP_REGISTER_A
+        );
+
+        output.push_back(
+            encodeStore(TEMP_REGISTER_A, instruction.destination)
+        );
+
+        return {Status::Success, 4};
+    }
+
+    EmitResult emitSubtract(
+        const PPCCore::Instruction& instruction,
+        std::vector<uint32_t>& output
+    ) {
+        if (instruction.operation != PPCCore::Operation::Subtract) {
+            return {Status::UnsupportedOperation, 0};
+        }
+
+        if (instruction.destination >= PPCCore::REGISTER_COUNT ||
+            instruction.sourceA >= PPCCore::REGISTER_COUNT ||
+            instruction.sourceB >= PPCCore::REGISTER_COUNT) {
+            return {Status::InvalidRegister, 0};
+        }
+
+        output.push_back(
+            encodeLoad(TEMP_REGISTER_A, instruction.sourceA)
+        );
+
+        output.push_back(
+            encodeLoad(TEMP_REGISTER_B, instruction.sourceB)
+        );
+
+        // SUB W16, W16, W17
+        output.push_back(
+            0x4B000000u |
             (TEMP_REGISTER_B << 16) |
             (TEMP_REGISTER_A << 5) |
             TEMP_REGISTER_A

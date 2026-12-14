@@ -31,4 +31,9 @@ namespace ARM64Emitter {
         std::vector<uint32_t>& output
     );
 
+    EmitResult emitSubtract(
+        const PPCCore::Instruction& instruction,
+        std::vector<uint32_t>& output
+    );
+
 }

@@ -5,6 +5,7 @@
 #include "architecture.h"
 #include "ppc_tests.h"
 #include "static_recompiler_tests.h"
+#include "arm64_emitter_tests.h"
 
 extern "C"
 JNIEXPORT jstring JNICALL
@@ -34,6 +35,10 @@ Java_com_gabrieldead_risingandroid_MainActivity_getNativeStatus(
 
     status += "=== STATIC RECOMPILER TESTS ===\n";
     status += StaticRecompilerTests::runTests();
+    status += "\n";
+
+    status += "=== ARM64 EMITTER TESTS ===\n";
+    status += ARM64EmitterTests::runTests();
 
     return env->NewStringUTF(status.c_str());
 }

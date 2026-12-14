@@ -42,7 +42,7 @@ namespace ARM64EmitterTests {
                 result.emittedInstructions == 3 &&
                 output.size() == 3 &&
                 output[0] == 0xB9400B90u &&
-                output[1] == 0x11001410u &&
+                output[1] == 0x11001610u &&
                 output[2] == 0xB9000F90u
             );
         }
@@ -67,7 +67,7 @@ namespace ARM64EmitterTests {
                 result.emittedInstructions == 3 &&
                 output.size() == 3 &&
                 output[0] == 0xB9400B90u &&
-                output[1] == 0x51001410u &&
+                output[1] == 0x51001610u &&
                 output[2] == 0xB9000F90u
             );
         }
@@ -91,7 +91,7 @@ namespace ARM64EmitterTests {
                 result.emittedInstructions == 3 &&
                 output.size() == 3 &&
                 output[0] == 0x2A1F03F0u &&
-                output[1] == 0x11001410u &&
+                output[1] == 0x11001610u &&
                 output[2] == 0xB9000F90u
             );
         }

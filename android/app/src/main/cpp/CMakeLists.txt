@@ -15,6 +15,7 @@ add_library(
     ppc_executor.cpp
     ppc_runtime.cpp
     static_recompiler.cpp
+    static_recompiler_tests.cpp
 )
 
 find_library(log-lib log)

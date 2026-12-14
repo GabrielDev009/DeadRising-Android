@@ -17,6 +17,7 @@ add_library(
     static_recompiler.cpp
     static_recompiler_tests.cpp
     arm64_emitter.cpp
+    arm64_emitter_tests.cpp
 )
 
 find_library(log-lib log)

@@ -36,4 +36,9 @@ namespace ARM64Emitter {
         std::vector<uint32_t>& output
     );
 
+    EmitResult emitBitwiseAnd(
+        const PPCCore::Instruction& instruction,
+        std::vector<uint32_t>& output
+    );
+
 }

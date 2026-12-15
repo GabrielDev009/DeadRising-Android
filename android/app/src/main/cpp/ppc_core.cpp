@@ -4,18 +4,80 @@
 
 namespace PPCCore {
 
+    bool evaluateBranchCondition(
+        State& state,
+        const Instruction& instruction,
+        bool& shouldBranch
+    ) {
+        shouldBranch = false;
+
+        if (instruction.operation != Operation::BranchConditional ||
+            instruction.branchOption > 31 ||
+            instruction.conditionBit > 31) {
+            return false;
+        }
+
+        const uint8_t bo = instruction.branchOption;
+        const uint8_t bi = instruction.conditionBit;
+
+        // Verifica o contador CTR.
+        bool ctrOk = true;
+
+        if ((bo & 0x04) == 0) {
+            --state.countRegister;
+
+            const bool ctrNotZero =
+                state.countRegister != 0;
+
+            const bool invertCtr =
+                (bo & 0x02) != 0;
+
+            ctrOk = ctrNotZero != invertCtr;
+        }
+
+        // Verifica o bit correspondente do registrador CR.
+        bool conditionOk = true;
+
+        if ((bo & 0x10) == 0) {
+            const uint32_t crBit =
+                (state.conditionRegister >> (31 - bi)) & 1u;
+
+            const bool expectedBit =
+                (bo & 0x08) != 0;
+
+            conditionOk = crBit == expectedBit;
+        }
+
+        shouldBranch = ctrOk && conditionOk;
+
+        return true;
+    }
+
     bool executeInternal(
         State& state,
         const Instruction& instruction,
         GuestMemory* memory
     ) {
-        const bool isBranch =
-            instruction.operation == Operation::Branch;
+        // Desvio incondicional.
+        if (instruction.operation == Operation::Branch) {
+            return true;
+        }
 
-        if (!isBranch &&
-            (instruction.destination >= REGISTER_COUNT ||
-             instruction.sourceA >= REGISTER_COUNT ||
-             instruction.sourceB >= REGISTER_COUNT)) {
+        // Desvio condicional.
+        if (instruction.operation == Operation::BranchConditional) {
+            bool shouldBranch = false;
+
+            return evaluateBranchCondition(
+                state,
+                instruction,
+                shouldBranch
+            );
+        }
+
+        // Validação dos registradores gerais.
+        if (instruction.destination >= REGISTER_COUNT ||
+            instruction.sourceA >= REGISTER_COUNT ||
+            instruction.sourceB >= REGISTER_COUNT) {
             return false;
         }
 
@@ -27,8 +89,11 @@ namespace PPCCore {
             return false;
         }
 
-        uint32_t a = state.registers[instruction.sourceA];
-        uint32_t b = state.registers[instruction.sourceB];
+        const uint32_t a =
+            state.registers[instruction.sourceA];
+
+        const uint32_t b =
+            state.registers[instruction.sourceB];
 
         switch (instruction.operation) {
 
@@ -98,8 +163,6 @@ namespace PPCCore {
             }
 
             case Operation::Branch:
-                break;
-
             case Operation::BranchConditional:
                 return false;
 

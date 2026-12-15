@@ -25,6 +25,7 @@ namespace PPCCore {
 
     struct Instruction {
         Operation operation{};
+
         uint8_t destination = 0;
         uint8_t sourceA = 0;
         uint8_t sourceB = 0;
@@ -34,7 +35,6 @@ namespace PPCCore {
         bool absoluteAddress = false;
         bool link = false;
 
-        // Campos específicos de desvios condicionais PowerPC.
         uint8_t branchOption = 0;
         uint8_t conditionBit = 0;
     };
@@ -43,10 +43,15 @@ namespace PPCCore {
         uint32_t registers[REGISTER_COUNT]{};
 
         uint32_t linkRegister = 0;
-
-        // Registrador de condições PowerPC.
+        uint32_t countRegister = 0;
         uint32_t conditionRegister = 0;
     };
+
+    bool evaluateBranchCondition(
+        State& state,
+        const Instruction& instruction,
+        bool& shouldBranch
+    );
 
     bool execute(
         State& state,

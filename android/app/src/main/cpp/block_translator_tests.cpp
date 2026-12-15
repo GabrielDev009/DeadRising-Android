@@ -26,22 +26,22 @@ std::string runTests() {
         StaticRecompiler::AnalysisResult analysis{};
         analysis.status = StaticRecompiler::Status::Success;
         analysis.blocks.emplace_back();
+        analysis.blocks[0].guestStartAddress = 0x1000;
         return analysis;
     };
 
     auto addInstruction = [](
         StaticRecompiler::AnalysisResult& analysis,
+        size_t blockIndex,
         PPCCore::Operation operation,
         uint8_t destination,
         uint8_t sourceA,
         uint8_t sourceB,
-        uint32_t immediate
+        uint32_t immediate,
+        uint32_t address
     ) {
         StaticRecompiler::GuestInstruction instruction{};
-        instruction.guestAddress =
-            0x1000 + static_cast<uint32_t>(
-                analysis.blocks[0].instructions.size() * 4
-            );
+        instruction.guestAddress = address;
 
         instruction.decoded.operation = operation;
         instruction.decoded.destination = destination;
@@ -49,14 +49,14 @@ std::string runTests() {
         instruction.decoded.sourceB = sourceB;
         instruction.decoded.immediate = immediate;
 
-        analysis.blocks[0].instructions.push_back(instruction);
+        analysis.blocks[blockIndex].instructions.push_back(instruction);
     };
 
     {
         auto analysis = makeAnalysis();
         addInstruction(
-            analysis, PPCCore::Operation::AddImmediate,
-            1, 2, 0, 10
+            analysis, 0, PPCCore::Operation::AddImmediate,
+            1, 2, 0, 10, 0x1000
         );
 
         const auto result = BlockTranslator::translate(analysis);
@@ -72,8 +72,8 @@ std::string runTests() {
     {
         auto analysis = makeAnalysis();
         addInstruction(
-            analysis, PPCCore::Operation::Add,
-            1, 2, 3, 0
+            analysis, 0, PPCCore::Operation::Add,
+            1, 2, 3, 0, 0x1000
         );
 
         const auto result = BlockTranslator::translate(analysis);
@@ -89,8 +89,8 @@ std::string runTests() {
     {
         auto analysis = makeAnalysis();
         addInstruction(
-            analysis, PPCCore::Operation::Subtract,
-            1, 2, 3, 0
+            analysis, 0, PPCCore::Operation::Subtract,
+            1, 2, 3, 0, 0x1000
         );
 
         const auto result = BlockTranslator::translate(analysis);
@@ -106,8 +106,8 @@ std::string runTests() {
     {
         auto analysis = makeAnalysis();
         addInstruction(
-            analysis, PPCCore::Operation::BitwiseAnd,
-            1, 2, 3, 0
+            analysis, 0, PPCCore::Operation::BitwiseAnd,
+            1, 2, 3, 0, 0x1000
         );
 
         const auto result = BlockTranslator::translate(analysis);
@@ -123,8 +123,8 @@ std::string runTests() {
     {
         auto analysis = makeAnalysis();
         addInstruction(
-            analysis, PPCCore::Operation::LoadWord,
-            1, 2, 0, 0
+            analysis, 0, PPCCore::Operation::LoadWord,
+            1, 2, 0, 0, 0x1000
         );
 
         const auto result = BlockTranslator::translate(analysis);
@@ -141,8 +141,8 @@ std::string runTests() {
     {
         auto analysis = makeAnalysis();
         addInstruction(
-            analysis, PPCCore::Operation::Add,
-            32, 2, 3, 0
+            analysis, 0, PPCCore::Operation::Add,
+            32, 2, 3, 0, 0x1000
         );
 
         const auto result = BlockTranslator::translate(analysis);
@@ -164,7 +164,7 @@ std::string runTests() {
 
         check(
             result.status == BlockTranslator::Status::EmptyInput,
-            "Empty block detection"
+            "Empty block list detection"
         );
     }
 
@@ -220,6 +220,70 @@ std::string runTests() {
         check(
             result.status == BlockTranslator::Status::EmptyInput,
             "Empty analysis status preservation"
+        );
+    }
+
+    {
+        auto analysis = makeAnalysis();
+
+        analysis.blocks.emplace_back();
+        analysis.blocks[1].guestStartAddress = 0x2000;
+
+        addInstruction(
+            analysis, 0, PPCCore::Operation::AddImmediate,
+            1, 2, 0, 10, 0x1000
+        );
+
+        addInstruction(
+            analysis, 1, PPCCore::Operation::AddImmediate,
+            3, 4, 0, 20, 0x2000
+        );
+
+        const auto result = BlockTranslator::translate(analysis);
+
+        check(
+            result.status == BlockTranslator::Status::Success &&
+            result.blocks.size() == 2 &&
+            result.translatedInstructions == 2,
+            "Multiple block translation"
+        );
+
+        check(
+            result.blocks.size() == 2 &&
+            result.blocks[0].guestStartAddress == 0x1000 &&
+            result.blocks[1].guestStartAddress == 0x2000,
+            "Guest block address preservation"
+        );
+
+        check(
+            result.blocks.size() == 2 &&
+            result.blocks[0].arm64CodeOffset == 0 &&
+            result.blocks[1].arm64CodeOffset ==
+                result.blocks[0].arm64CodeSize,
+            "ARM64 block offset tracking"
+        );
+
+        check(
+            result.blocks.size() == 2 &&
+            result.blocks[0].translatedInstructions == 1 &&
+            result.blocks[1].translatedInstructions == 1 &&
+            result.blocks[0].arm64CodeSize > 0 &&
+            result.blocks[1].arm64CodeSize > 0,
+            "Per-block translation metadata"
+        );
+    }
+
+    {
+        auto analysis = makeAnalysis();
+        analysis.blocks.emplace_back();
+        analysis.blocks[1].guestStartAddress = 0x2000;
+
+        const auto result = BlockTranslator::translate(analysis);
+
+        check(
+            result.status == BlockTranslator::Status::EmptyInput &&
+            result.failedBlock == 0,
+            "Empty block detection"
         );
     }
 

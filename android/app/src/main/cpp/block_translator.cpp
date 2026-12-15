@@ -156,6 +156,11 @@ TranslationResult translate(
                 translatedBlock.branchUsesLinkRegister =
                     guest.decoded.link;
 
+                // O desvio é contabilizado, mas ainda não gera
+                // uma instrução de salto ARM64 executável.
+                ++translatedBlock.translatedInstructions;
+                ++result.translatedInstructions;
+
                 continue;
             }
 
@@ -236,6 +241,7 @@ TranslationResult translate(
         result.blocks.push_back(translatedBlock);
     }
 
+    // Resolve os destinos dos desvios entre blocos.
     for (size_t blockIndex = 0;
          blockIndex < result.blocks.size();
          ++blockIndex) {

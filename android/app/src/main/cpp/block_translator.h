@@ -19,10 +19,20 @@ namespace BlockTranslator {
         UnsupportedGuestInstruction
     };
 
+    struct TranslatedBlock {
+        uint32_t guestStartAddress = 0;
+        size_t arm64CodeOffset = 0;
+        size_t arm64CodeSize = 0;
+        size_t translatedInstructions = 0;
+        bool endsWithBranch = false;
+    };
+
     struct TranslationResult {
         Status status = Status::EmptyInput;
 
         std::vector<uint32_t> arm64Code;
+
+        std::vector<TranslatedBlock> blocks;
 
         size_t translatedInstructions = 0;
 

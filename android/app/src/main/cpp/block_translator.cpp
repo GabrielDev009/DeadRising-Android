@@ -50,6 +50,23 @@ TranslationResult translate(
 
         const auto& block = analysis.blocks[blockIndex];
 
+        if (block.instructions.empty()) {
+            result.status = Status::EmptyInput;
+            result.failedBlock = blockIndex;
+            return result;
+        }
+
+        TranslatedBlock translatedBlock{};
+
+        translatedBlock.guestStartAddress =
+            block.guestStartAddress;
+
+        translatedBlock.arm64CodeOffset =
+            result.arm64Code.size();
+
+        translatedBlock.endsWithBranch =
+            block.endsWithBranch;
+
         for (size_t instructionIndex = 0;
              instructionIndex < block.instructions.size();
              ++instructionIndex) {
@@ -114,8 +131,15 @@ TranslationResult translate(
                 generated.end()
             );
 
+            ++translatedBlock.translatedInstructions;
             ++result.translatedInstructions;
         }
+
+        translatedBlock.arm64CodeSize =
+            result.arm64Code.size() -
+            translatedBlock.arm64CodeOffset;
+
+        result.blocks.push_back(translatedBlock);
     }
 
     result.status = Status::Success;
